@@ -1,196 +1,262 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#f6f7fb" />
-<title>Absensi — Kehadiran, Lembur &amp; Gaji</title>
-<link rel="stylesheet" href="style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Gaji</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #101828;
+    --muted: #667085;
+    --line: #e4e7ec;
+    --brand: #4f46e5;
+    --brand-soft: #eef2ff;
+    --accent: #0ea5a4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px 48px;
+    min-height: 100vh;
+  }
+  .wrap { width: 100%; max-width: 480px; }
+
+  header { margin-bottom: 20px; }
+  .kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--brand);
+    background: var(--brand-soft);
+    padding: 6px 10px;
+    border-radius: 999px;
+  }
+  h1 {
+    font-size: 26px;
+    line-height: 1.2;
+    margin: 12px 0 6px;
+    letter-spacing: -.02em;
+  }
+  header p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px;
+    margin-top: 18px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  }
+
+  .row { display: flex; gap: 12px; }
+  .row > .field { flex: 1; min-width: 0; }
+
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input {
+    width: 100%;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: #fbfcfe;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .12);
+    background: #fff;
+  }
+  input[type="time"] { min-height: 46px; }
+
+  .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+
+  .result {
+    margin-top: 18px;
+    border-radius: 18px;
+    padding: 20px;
+    background: linear-gradient(160deg, #4f46e5 0%, #4338ca 55%, #3730a3 100%);
+    color: #fff;
+  }
+  .result h2 {
+    margin: 0 0 14px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: rgba(255, 255, 255, .72);
+  }
+  .line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 7px 0;
+    font-size: 14px;
+  }
+  .line span:first-child { color: rgba(255, 255, 255, .78); }
+  .line span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .line.total {
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, .22);
+  }
+  .line.total span:first-child { color: #fff; font-weight: 600; }
+  .line.total span:last-child { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .16);
+    color: #fff;
+    margin-left: 6px;
+    vertical-align: 1px;
+  }
+
+  .note {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+    margin: 18px 2px 0;
+  }
+  .note b { color: var(--ink); font-weight: 600; }
+
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 22px;
+  }
+
+  @media (max-width: 380px) {
+    .row { flex-direction: column; gap: 0; }
+  }
+</style>
 </head>
 <body>
+  <div class="wrap">
+    <header>
+      <span class="kicker">Kalkulator Gaji</span>
+      <h1>Hitung gaji dari jam datang &amp; jam pulang</h1>
+      <p>Isi jam kerja dan tarif harian. Jam kerja, lembur, dan gaji dihitung otomatis.</p>
+    </header>
 
-<header class="appbar">
-  <div class="brand">
-    <div class="brand-mark">A</div>
-    <div class="brand-text">
-      <h1>Absensi</h1>
-      <p>Kehadiran, lembur & gaji otomatis</p>
-    </div>
-  </div>
-  <div class="appbar-actions">
-    <span id="syncState" class="chip chip-off" title="Status sinkronisasi">lokal</span>
-    <span id="userBadge" class="chip chip-off" title="Status akun">Lokal</span>
-    <button id="btnSync" class="btn btn-ghost" type="button">Sync</button>
-    <button id="btnAuthModal" class="btn btn-ghost" type="button">Masuk / Daftar</button>
-    <button id="btnPengaturan" class="btn btn-ghost" type="button">Pengaturan</button>
-  </div>
-</header>
-
-<main class="layout" id="appMain">
-
-  <!-- Kolom kiri: input -->
-  <div class="col">
-
-    <section class="card" id="cardPengaturan" hidden>
-      <div class="card-head">
-        <h2>Pengaturan</h2>
-        <button id="btnTutupPengaturan" class="btn btn-icon" type="button" aria-label="Tutup">✕</button>
-      </div>
-      <div class="grid">
-        <label class="field">Endpoint API (Worker URL)
-          <input id="apiBaseInput" type="url" placeholder="https://absensi-api.xxx.workers.dev" />
-        </label>
-        <label class="field">Nama Karyawan
-          <input id="nama" type="text" placeholder="Nama karyawan" />
-        </label>
-        <label class="field">Jam Masuk Normal
-          <input id="jamMasukNormal" type="time" value="08:00" />
-        </label>
-        <label class="field">Jam Pulang Normal
-          <input id="jamPulangNormal" type="time" value="17:00" />
-        </label>
-        <label class="field">Tarif Harian (9 jam normal)
-          <input id="tarifHarian" type="number" min="0" step="1000" value="0" />
-        </label>
-</div>
-
-    </section>
-
-    <section class="card card-accent">
-      <div class="card-head">
-        <h2>Catat Kehadiran</h2>
-        <span class="chip chip-soft" id="todayLabel"></span>
-      </div>
-
-      <div class="quick">
-        <button id="btnMasuk" class="btn btn-quick" type="button">
-          <span class="q-ico">→</span>
-          <span class="q-txt"><strong>Datang sekarang</strong><small id="nowMasuk">--:--</small></span>
-        </button>
-        <button id="btnPulang" class="btn btn-quick" type="button">
-          <span class="q-ico">←</span>
-          <span class="q-txt"><strong>Pulang sekarang</strong><small id="nowPulang">--:--</small></span>
-        </button>
-      </div>
-
-      <div class="grid">
-        <label class="field">Tanggal
-          <input id="tanggal" type="date" />
-        </label>
-        <label class="field">Jam Datang
-          <input id="jamDatang" type="time" />
-        </label>
-        <label class="field">Jam Pulang
-          <input id="jamPulang" type="time" />
-        </label>
-        <label class="field">Status
-          <select id="status">
-            <option value="hadir">Hadir</option>
-            <option value="izin">Izin</option>
-            <option value="sakit">Sakit</option>
-            <option value="cuti">Cuti</option>
-          </select>
-        </label>
-        <label class="field field-wide">Catatan
-          <input id="catatan" type="text" placeholder="opsional" />
-        </label>
-      </div>
-
-      <div class="form-actions">
-        <button id="btnTambah" class="btn btn-primary" type="button">Simpan Absensi</button>
-        <button id="btnBatal" class="btn btn-ghost" type="button" hidden>Batal edit</button>
-      </div>
-    </section>
-  </div>
-
-  <!-- Kolom kanan: rekap -->
-  <div class="col">
     <section class="card">
-      <div class="card-head">
-        <h2>Rekap</h2>
-        <input id="periode" type="month" class="month-input" />
+      <div class="row">
+        <div class="field">
+          <label for="datang">Jam datang</label>
+          <input type="time" id="datang" value="08:00">
+        </div>
+        <div class="field">
+          <label for="pulang">Jam pulang</label>
+          <input type="time" id="pulang" value="17:00">
+        </div>
       </div>
 
-      <div class="hero-stat">
-        <span>Gaji Bersih</span>
-        <strong id="rGaji">Rp 0</strong>
-        <em id="heroSub">belum ada data</em>
+      <div class="field">
+        <label for="tarif">Tarif harian (Rp)</label>
+        <input type="number" id="tarif" value="200000" min="0" step="10000" inputmode="numeric">
       </div>
 
-      <div class="stats">
-        <div class="stat"><span>Hadir</span><strong id="rHadir">0</strong><small>hari</small></div>
-        <div class="stat"><span>Jam Kerja</span><strong id="rJam">0</strong><small>jam</small></div>
-        <div class="stat"><span>Lembur</span><strong id="rLembur">0</strong><small>jam</small></div>
-      </div>
-
-      <ul class="breakdown" id="breakdown"></ul>
+      <p class="hint">Jam kerja normal 9 jam. Kelebihannya dihitung lembur.</p>
     </section>
+
+    <section class="result" id="hasil">
+      <h2>Hasil</h2>
+      <div class="line"><span>Jam kerja</span><span id="outJam">0 jam</span></div>
+      <div class="line"><span>Lembur</span><span id="outLembur">0 jam</span></div>
+      <div class="line"><span>Tarif per jam</span><span id="outTarifJam">Rp 0</span></div>
+      <div class="line"><span>Upah lembur</span><span id="outUpahLembur">Rp 0</span></div>
+      <div class="line total"><span>Gaji <span class="badge" id="outStatus">sehari</span></span><span id="outGaji">Rp 0</span></div>
+    </section>
+
+    <p class="note">
+      <b>Rumus:</b> jam kerja = jam pulang − jam datang (shift malam otomatis dihitung).
+      Lembur = jam kerja − 9 jam. Gaji = tarif harian + (lembur × tarif per jam), dengan tarif per jam = tarif harian ÷ 9.
+      Semua perhitungan berjalan di browser ini, tidak ada data yang dikirim ke mana pun.
+    </p>
+
+    <footer>Kalkulator gaji · dibuat untuk hitung cepat</footer>
   </div>
 
-  <!-- Tabel penuh -->
-  <section class="card card-table">
-    <div class="card-head">
-      <h2>Daftar Absensi</h2>
-      <div class="head-actions">
-        <span class="chip chip-soft" id="countLabel">0 entri</span>
-        <button id="btnExport" class="btn btn-ghost" type="button">Export CSV</button>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table id="tabelAbsen">
-        <thead>
-          <tr>
-            <th>Tanggal</th>
-            <th>Datang</th>
-            <th>Pulang</th>
-            <th>Kerja</th>
-            <th>Lembur</th>
-            <th>Status</th>
-            <th>Catatan</th>
-            <th class="th-aksi">Aksi</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div id="emptyAbsen" class="empty">
-      <div class="empty-ico">🗓️</div>
-      <p>Belum ada absensi di periode ini.</p>
-      <small>Isi jam datang &amp; pulang di form Catat Kehadiran.</small>
-    </div>
-  </section>
-</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const JAM_NORMAL = 9;
 
-<footer class="foot">
-  <span>Absensi &middot; data lokal + sinkronisasi Turso opsional</span>
-</footer>
+  const rupiah = (n) => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
+  const angka = (n) => {
+    const v = Math.round((n || 0) * 100) / 100;
+    return v.toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " jam";
+  };
 
-<!-- Auth Modal (Login / Register) -->
-<section class="card" id="cardAuth" hidden style="position:fixed;top:10%;left:50%;transform:translateX(-50%);z-index:100;width:90%;max-width:360px;box-shadow:0 8px 32px rgba(0,0,0,.15)">
-  <div class="card-head">
-    <h2 id="authTitle">Masuk Akun</h2>
-    <button id="btnTutupAuth" class="btn btn-icon" type="button" aria-label="Tutup">✕</button>
-  </div>
-  <div class="auth-tabs" style="display:flex;border-bottom:1px solid var(--border)">
-    <button id="tabLogin" class="btn btn-ghost active" type="button" style="flex:1">Masuk</button>
-    <button id="tabRegister" class="btn btn-ghost" type="button" style="flex:1">Daftar</button>
-  </div>
-  <div class="grid" style="padding:12px">
-    <label class="field">Username
-      <input id="authUser" type="text" placeholder="username" autocomplete="username" />
-    </label>
-    <label class="field">Password
-      <input id="authPass" type="password" placeholder="password" autocomplete="current-password" />
-    </label>
-  </div>
-  <div style="padding:12px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px">
-    <button id="btnTutupAuth2" class="btn btn-ghost" type="button">Batal</button>
-    <button id="btnSubmitAuth" class="btn btn-primary" type="button">Masuk</button>
-  </div>
-</section>
+  function menitDari(jamStr) {
+    if (!jamStr || jamStr.indexOf(":") === -1) return null;
+    const [h, m] = jamStr.split(":").map(Number);
+    if (Number.isNaN(h) || Number.isNaN(m)) return null;
+    return h * 60 + m;
+  }
 
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+  function hitung() {
+    const datang = menitDari($("datang").value);
+    const pulang = menitDari($("pulang").value);
+    const tarifHarian = Math.max(0, Number($("tarif").value) || 0);
 
-<script src="app.js"></script>
+    if (datang === null || pulang === null) {
+      $("outJam").textContent = "0 jam";
+      $("outLembur").textContent = "0 jam";
+      $("outTarifJam").textContent = rupiah(0);
+      $("outUpahLembur").textContent = rupiah(0);
+      $("outGaji").textContent = rupiah(0);
+      $("outStatus").textContent = "isilah jam";
+      return;
+    }
+
+    let menit = pulang - datang;
+    if (menit < 0) menit += 24 * 60; // shift malam
+
+    const jamKerja = menit / 60;
+    const lembur = Math.max(0, jamKerja - JAM_NORMAL);
+    const tarifPerJam = tarifHarian / JAM_NORMAL;
+    const upahLembur = lembur * tarifPerJam;
+    const gaji = jamKerja > 0 ? tarifHarian + upahLembur : 0;
+
+    $("outJam").textContent = angka(jamKerja);
+    $("outLembur").textContent = angka(lembur);
+    $("outTarifJam").textContent = rupiah(tarifPerJam);
+    $("outUpahLembur").textContent = rupiah(upahLembur);
+    $("outGaji").textContent = rupiah(gaji);
+    $("outStatus").textContent = lembur > 0 ? "sehari + lembur" : "sehari";
+  }
+
+  ["datang", "pulang", "tarif"].forEach((id) => {
+    $(id).addEventListener("input", hitung);
+    $(id).addEventListener("change", hitung);
+  });
+
+  hitung();
+</script>
 </body>
 </html>
