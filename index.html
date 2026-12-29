@@ -124,18 +124,6 @@
   .line.total span:first-child { color: #fff; font-weight: 600; }
   .line.total span:last-child { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
 
-  .badge {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .16);
-    color: #fff;
-    margin-left: 6px;
-    vertical-align: 1px;
-  }
-
   .note {
     font-size: 12px;
     line-height: 1.6;
@@ -190,7 +178,7 @@
       <div class="line"><span>Lembur</span><span id="outLembur">0 jam</span></div>
       <div class="line"><span>Tarif per jam</span><span id="outTarifJam">Rp 0</span></div>
       <div class="line"><span>Upah lembur</span><span id="outUpahLembur">Rp 0</span></div>
-      <div class="line total"><span>Gaji <span class="badge" id="outStatus">sehari</span></span><span id="outGaji">Rp 0</span></div>
+      <div class="line total"><span id="outLabel">Gaji sehari</span><span id="outGaji">Rp 0</span></div>
     </section>
 
     <p class="note">
@@ -230,7 +218,7 @@
       $("outTarifJam").textContent = rupiah(0);
       $("outUpahLembur").textContent = rupiah(0);
       $("outGaji").textContent = rupiah(0);
-      $("outStatus").textContent = "isilah jam";
+      $("outLabel").textContent = "Gaji sehari";
       return;
     }
 
@@ -248,7 +236,7 @@
     $("outTarifJam").textContent = rupiah(tarifPerJam);
     $("outUpahLembur").textContent = rupiah(upahLembur);
     $("outGaji").textContent = rupiah(gaji);
-    $("outStatus").textContent = lembur > 0 ? "sehari + lembur" : "sehari";
+    $("outLabel").textContent = lembur > 0 ? "Gaji sehari + lembur" : "Gaji sehari";
   }
 
   ["datang", "pulang", "tarif"].forEach((id) => {
