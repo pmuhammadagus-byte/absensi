@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kalkulator Gaji</title>
+<meta name="theme-color" content="#4f46e5">
+<title>Kalkulator Gaji Sebulan</title>
 <style>
   :root {
     --bg: #f4f6fb;
@@ -13,7 +14,10 @@
     --line: #e4e7ec;
     --brand: #4f46e5;
     --brand-soft: #eef2ff;
-    --accent: #0ea5a4;
+    --amber: #b54708;
+    --amber-soft: #fffaeb;
+    --teal: #0f766e;
+    --teal-soft: #ecfdf5;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -24,12 +28,12 @@
     -webkit-font-smoothing: antialiased;
     display: flex;
     justify-content: center;
-    padding: 28px 16px 48px;
+    padding: 22px 14px 104px;
     min-height: 100vh;
   }
   .wrap { width: 100%; max-width: 480px; }
 
-  header { margin-bottom: 20px; }
+  header { margin-bottom: 16px; }
   .kicker {
     display: inline-block;
     font-size: 11px;
@@ -41,28 +45,17 @@
     padding: 6px 10px;
     border-radius: 999px;
   }
-  h1 {
-    font-size: 26px;
-    line-height: 1.2;
-    margin: 12px 0 6px;
-    letter-spacing: -.02em;
-  }
+  h1 { font-size: 25px; line-height: 1.2; margin: 12px 0 6px; letter-spacing: -.02em; }
   header p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 
   .card {
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 18px;
-    padding: 20px;
-    margin-top: 18px;
+    padding: 18px;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
   }
 
-  .row { display: flex; gap: 12px; }
-  .row > .field { flex: 1; min-width: 0; }
-
-  .field { margin-bottom: 16px; }
-  .field:last-child { margin-bottom: 0; }
   label {
     display: block;
     font-size: 12px;
@@ -81,25 +74,111 @@
     padding: 12px 14px;
     outline: none;
     transition: border-color .15s, box-shadow .15s;
+    -webkit-appearance: none;
+    appearance: none;
   }
-  input:focus {
-    border-color: var(--brand);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, .12);
-    background: #fff;
-  }
-  input[type="time"] { min-height: 46px; }
+  input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79, 70, 229, .12); background: #fff; }
+  input[type="time"] { min-height: 44px; text-align: center; padding: 9px 6px; }
 
-  .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+  .hint { font-size: 12px; line-height: 1.55; color: var(--muted); margin: 10px 0 0; }
+
+  .quick { display: flex; gap: 8px; margin-top: 12px; }
+  .btn {
+    flex: 1;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand);
+    background: var(--brand-soft);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 11px 10px;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+  .btn:active { transform: scale(.99); }
+  .btn.ghost { flex: 0 0 auto; color: var(--muted); background: #f9fafb; border-color: var(--line); }
+
+  .listcard {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    margin-top: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  }
+  .listhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: #f9fafb;
+    border-bottom: 1px solid var(--line);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .listhead span:first-child { width: 30px; text-align: center; }
+  .listhead span:last-child { flex: 1; text-align: left; padding-left: 10px; }
+
+  .day {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 6px 10px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    align-items: start;
+  }
+  .day.empty .out { display: none; }
+  .day:first-child { border-top: 0; }
+  .day.on { background: #fcfcff; }
+  .day.partial { background: var(--amber-soft); }
+  .num {
+    font-size: 13px;
+    font-weight: 700;
+    color: #98a2b3;
+    text-align: center;
+    padding-top: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .day.on .num { color: var(--brand); }
+  .day.partial .num { color: var(--amber); }
+
+  .timepair { display: flex; align-items: center; gap: 6px; }
+  .timepair input { flex: 1; min-width: 0; }
+  .dash { color: #cbd2dc; font-size: 13px; }
+
+  .out {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+    min-height: 17px;
+  }
+  .chip {
+    background: #f2f4f7;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip.ot { background: var(--teal-soft); color: var(--teal); font-weight: 600; }
+  .chip.warn { background: #fef0c7; color: var(--amber); font-weight: 600; }
+  .money { margin-left: auto; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 
   .result {
-    margin-top: 18px;
+    margin-top: 16px;
     border-radius: 18px;
     padding: 20px;
     background: linear-gradient(160deg, #4f46e5 0%, #4338ca 55%, #3730a3 100%);
     color: #fff;
   }
   .result h2 {
-    margin: 0 0 14px;
+    margin: 0 0 12px;
     font-size: 12px;
     letter-spacing: .08em;
     text-transform: uppercase;
@@ -111,36 +190,53 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
-    padding: 7px 0;
+    padding: 6px 0;
     font-size: 14px;
   }
   .line span:first-child { color: rgba(255, 255, 255, .78); }
   .line span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .line.total {
-    margin-top: 10px;
-    padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, .22);
-  }
+  .line.total { margin-top: 10px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .22); }
   .line.total span:first-child { color: #fff; font-weight: 600; }
   .line.total span:last-child { font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
-
-  .note {
+  .warn {
+    margin: 14px 0 0;
     font-size: 12px;
-    line-height: 1.6;
-    color: var(--muted);
-    margin: 18px 2px 0;
+    line-height: 1.5;
+    color: #fef0c7;
+    background: rgba(0, 0, 0, .16);
+    border-radius: 10px;
+    padding: 8px 10px;
   }
+
+  .note { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 16px 2px 0; }
   .note b { color: var(--ink); font-weight: 600; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }
 
-  footer {
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 22px;
+  .bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: center;
+    z-index: 10;
   }
+  .barin {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .barin .lbl { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .barin strong { font-size: 19px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .barin .days { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-  @media (max-width: 380px) {
-    .row { flex-direction: column; gap: 0; }
+  @media (max-width: 360px) {
+    .day { padding: 10px 11px; }
+    .chip { padding: 2px 6px; }
   }
 </style>
 </head>
@@ -148,101 +244,244 @@
   <div class="wrap">
     <header>
       <span class="kicker">Kalkulator Gaji</span>
-      <h1>Hitung gaji dari jam datang &amp; jam pulang</h1>
-      <p>Isi jam kerja dan tarif harian. Jam kerja, lembur, dan gaji dihitung otomatis.</p>
+      <h1>Hitung gaji sebulan</h1>
+      <p>Isi jam datang dan jam pulang di tanggal yang dipakai. Tanggal yang dibiarkan kosong tidak dihitung.</p>
     </header>
 
     <section class="card">
-      <div class="row">
-        <div class="field">
-          <label for="datang">Jam datang</label>
-          <input type="time" id="datang" value="08:00">
-        </div>
-        <div class="field">
-          <label for="pulang">Jam pulang</label>
-          <input type="time" id="pulang" value="17:00">
-        </div>
+      <label for="tarif">Tarif harian (Rp)</label>
+      <input type="number" id="tarif" value="200000" min="0" step="10000" inputmode="numeric">
+      <p class="hint">Jam normal 9 jam per hari, kelebihannya lembur. Pulang lewat tengah malam tetap dihitung benar.</p>
+      <div class="quick">
+        <button type="button" class="btn" id="isiKosong">Isi tanggal kosong 08:00&ndash;17:00</button>
+        <button type="button" class="btn ghost" id="kosongkan">Kosongkan</button>
       </div>
+    </section>
 
-      <div class="field">
-        <label for="tarif">Tarif harian (Rp)</label>
-        <input type="number" id="tarif" value="200000" min="0" step="10000" inputmode="numeric">
-      </div>
-
-      <p class="hint">Jam kerja normal 9 jam. Kelebihannya dihitung lembur.</p>
+    <section class="listcard">
+      <div class="listhead"><span>Tgl</span><span>Jam datang &ndash; jam pulang</span></div>
+      <div id="daftar"></div>
     </section>
 
     <section class="result" id="hasil">
-      <h2>Hasil</h2>
-      <div class="line"><span>Jam kerja</span><span id="outJam">0 jam</span></div>
-      <div class="line"><span>Lembur</span><span id="outLembur">0 jam</span></div>
-      <div class="line"><span>Tarif per jam</span><span id="outTarifJam">Rp 0</span></div>
+      <h2>Total sebulan</h2>
+      <div class="line"><span>Hari terisi</span><span id="outHari">0 hari</span></div>
+      <div class="line"><span>Total jam kerja</span><span id="outJam">0 jam</span></div>
+      <div class="line"><span>Total lembur</span><span id="outLembur">0 jam</span></div>
+      <div class="line"><span>Gaji pokok</span><span id="outPokok">Rp 0</span></div>
       <div class="line"><span>Upah lembur</span><span id="outUpahLembur">Rp 0</span></div>
-      <div class="line total"><span id="outLabel">Gaji sehari</span><span id="outGaji">Rp 0</span></div>
+      <div class="line total"><span>Total gaji</span><span id="outGaji">Rp 0</span></div>
+      <p class="warn" id="outWarn" hidden></p>
     </section>
 
     <p class="note">
-      <b>Rumus:</b> jam kerja = jam pulang − jam datang (shift malam otomatis dihitung).
-      Lembur = jam kerja − 9 jam. Gaji = tarif harian + (lembur × tarif per jam), dengan tarif per jam = tarif harian ÷ 9.
-      Semua perhitungan berjalan di browser ini, tidak ada data yang dikirim ke mana pun.
+      <b>Rumus:</b> jam kerja = jam pulang &minus; jam datang (shift malam otomatis dihitung).
+      Lembur = jam kerja &minus; 9 jam. Gaji sehari = tarif harian + (lembur &times; tarif harian &divide; 9).
+      Total gaji = jumlah gaji tiap tanggal. Semua perhitungan berjalan di browser ini, tidak ada data yang dikirim ke mana pun.
     </p>
 
-    <footer>Kalkulator gaji · dibuat untuk hitung cepat</footer>
+    <footer>Kalkulator gaji bulanan &middot; dibuat untuk hitung cepat</footer>
+  </div>
+
+  <div class="bar">
+    <div class="barin">
+      <span class="lbl">Total sebulan</span>
+      <strong id="barGaji">Rp 0</strong>
+      <span class="days" id="barHari">0 hari</span>
+    </div>
   </div>
 
 <script>
-  const $ = (id) => document.getElementById(id);
   const JAM_NORMAL = 9;
+  const JUMLAH_TANGGAL = 31;
+  const SIMPANAN = "absensi-bulanan-v1";
+  const $ = (id) => document.getElementById(id);
 
   const rupiah = (n) => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
-  const angka = (n) => {
+  const jam = (n) => {
     const v = Math.round((n || 0) * 100) / 100;
     return v.toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " jam";
   };
 
-  function menitDari(jamStr) {
-    if (!jamStr || jamStr.indexOf(":") === -1) return null;
-    const [h, m] = jamStr.split(":").map(Number);
+  function menitDari(nilai) {
+    if (!nilai || nilai.indexOf(":") === -1) return null;
+    const bagian = nilai.split(":");
+    const h = Number(bagian[0]);
+    const m = Number(bagian[1]);
     if (Number.isNaN(h) || Number.isNaN(m)) return null;
     return h * 60 + m;
   }
 
-  function hitung() {
-    const datang = menitDari($("datang").value);
-    const pulang = menitDari($("pulang").value);
-    const tarifHarian = Math.max(0, Number($("tarif").value) || 0);
-
-    if (datang === null || pulang === null) {
-      $("outJam").textContent = "0 jam";
-      $("outLembur").textContent = "0 jam";
-      $("outTarifJam").textContent = rupiah(0);
-      $("outUpahLembur").textContent = rupiah(0);
-      $("outGaji").textContent = rupiah(0);
-      $("outLabel").textContent = "Gaji sehari";
-      return;
-    }
-
+  // hitung-hari:start
+  function hitungHari(datang, pulang, tarifHarian) {
+    if (datang === null || pulang === null) return null;
     let menit = pulang - datang;
-    if (menit < 0) menit += 24 * 60; // shift malam
-
+    if (menit < 0) menit += 24 * 60; // shift malam lewat tengah malam
     const jamKerja = menit / 60;
     const lembur = Math.max(0, jamKerja - JAM_NORMAL);
     const tarifPerJam = tarifHarian / JAM_NORMAL;
     const upahLembur = lembur * tarifPerJam;
-    const gaji = jamKerja > 0 ? tarifHarian + upahLembur : 0;
+    const gaji = jamKerja > 0 ? Math.round(tarifHarian + upahLembur) : 0;
+    return { menit: menit, jamKerja: jamKerja, lembur: lembur, tarifPerJam: tarifPerJam, upahLembur: upahLembur, gaji: gaji };
+  }
+  // hitung-hari:end
 
-    $("outJam").textContent = angka(jamKerja);
-    $("outLembur").textContent = angka(lembur);
-    $("outTarifJam").textContent = rupiah(tarifPerJam);
-    $("outUpahLembur").textContent = rupiah(upahLembur);
-    $("outGaji").textContent = rupiah(gaji);
-    $("outLabel").textContent = lembur > 0 ? "Gaji sehari + lembur" : "Gaji sehari";
+  function tarifSekarang() {
+    return Math.max(0, Number($("tarif").value) || 0);
   }
 
-  ["datang", "pulang", "tarif"].forEach((id) => {
-    $(id).addEventListener("input", hitung);
-    $(id).addEventListener("change", hitung);
-  });
+  function buatDaftar() {
+    const daftar = $("daftar");
+    const potongan = [];
+    for (let t = 1; t <= JUMLAH_TANGGAL; t++) {
+      potongan.push(
+        '<div class="day" id="hari-' + t + '">' +
+          '<div class="num">' + t + '</div>' +
+          '<div>' +
+            '<div class="timepair">' +
+              '<input type="time" data-tgl="' + t + '" data-jenis="datang" aria-label="Jam datang tanggal ' + t + '">' +
+              '<span class="dash">&ndash;</span>' +
+              '<input type="time" data-tgl="' + t + '" data-jenis="pulang" aria-label="Jam pulang tanggal ' + t + '">' +
+            '</div>' +
+            '<div class="out" id="hasil-' + t + '"></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+    daftar.innerHTML = potongan.join("");
+  }
+
+  const inputTanggal = (t, jenis) => document.querySelector('input[data-tgl="' + t + '"][data-jenis="' + jenis + '"]');
+
+  function hitung() {
+    const tarifHarian = tarifSekarang();
+    let hariTerisi = 0;
+    let totalMenit = 0;
+    let totalLembur = 0;
+    let totalGaji = 0;
+    let belumLengkap = [];
+
+    for (let t = 1; t <= JUMLAH_TANGGAL; t++) {
+      const elDatang = inputTanggal(t, "datang");
+      const elPulang = inputTanggal(t, "pulang");
+      const nilaiDatang = elDatang.value;
+      const nilaiPulang = elPulang.value;
+      const baris = $("hari-" + t);
+      const keluar = $("hasil-" + t);
+      const h = hitungHari(menitDari(nilaiDatang), menitDari(nilaiPulang), tarifHarian);
+      const setengah = (nilaiDatang && !nilaiPulang) || (!nilaiDatang && nilaiPulang);
+
+      baris.className = "day";
+      if (setengah) {
+        baris.classList.add("partial");
+        belumLengkap.push(t);
+        keluar.innerHTML = '<span class="chip warn">Lengkapi jam</span>';
+        continue;
+      }
+      if (!h || h.menit === 0) {
+        if (h) {
+          keluar.innerHTML = '<span class="chip">0 jam</span>';
+        } else {
+          baris.classList.add("empty");
+          keluar.innerHTML = "";
+        }
+        continue;
+      }
+
+      baris.classList.add("on");
+      hariTerisi++;
+      totalMenit += h.menit;
+      totalLembur += h.lembur;
+      totalGaji += h.gaji;
+
+      keluar.innerHTML =
+        '<span class="chip">' + jam(h.jamKerja) + '</span>' +
+        (h.lembur > 0 ? '<span class="chip ot">Lembur ' + jam(h.lembur) + '</span>' : '') +
+        '<span class="money">' + rupiah(h.gaji) + '</span>';
+    }
+
+    const totalJamKerja = totalMenit / 60;
+    const pokok = tarifHarian * hariTerisi;
+    const upahLembur = totalGaji - pokok;
+
+    $("outHari").textContent = hariTerisi + " hari";
+    $("outJam").textContent = jam(totalJamKerja);
+    $("outLembur").textContent = jam(totalLembur);
+    $("outPokok").textContent = rupiah(pokok);
+    $("outUpahLembur").textContent = rupiah(upahLembur);
+    $("outGaji").textContent = rupiah(totalGaji);
+    $("barGaji").textContent = rupiah(totalGaji);
+    $("barHari").textContent = hariTerisi + " hari";
+
+    const peringatan = $("outWarn");
+    if (belumLengkap.length) {
+      peringatan.hidden = false;
+      peringatan.textContent = "Tanggal " + belumLengkap.join(", ") + " baru diisi satu jam, jadi belum dihitung. Lengkapi jam datang dan pulangnya.";
+    } else {
+      peringatan.hidden = true;
+      peringatan.textContent = "";
+    }
+
+    simpan();
+  }
+
+  function simpan() {
+    try {
+      const data = { tarif: $("tarif").value, hari: {} };
+      for (let t = 1; t <= JUMLAH_TANGGAL; t++) {
+        const d = inputTanggal(t, "datang").value;
+        const p = inputTanggal(t, "pulang").value;
+        if (d || p) data.hari[t] = { d: d, p: p };
+      }
+      localStorage.setItem(SIMPANAN, JSON.stringify(data));
+    } catch (e) { /* mode privat: biarkan, tidak wajib menyimpan */ }
+  }
+
+  function muat() {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(SIMPANAN) || "null"); } catch (e) { data = null; }
+    if (!data) return;
+    if (typeof data.tarif === "string" && data.tarif !== "") $("tarif").value = data.tarif;
+    if (data.hari) {
+      Object.keys(data.hari).forEach((t) => {
+        const isi = data.hari[t] || {};
+        const elD = inputTanggal(t, "datang");
+        const elP = inputTanggal(t, "pulang");
+        if (elD) elD.value = isi.d || "";
+        if (elP) elP.value = isi.p || "";
+      });
+    }
+  }
+
+  function isiTanggalKosong() {
+    for (let t = 1; t <= JUMLAH_TANGGAL; t++) {
+      const elD = inputTanggal(t, "datang");
+      const elP = inputTanggal(t, "pulang");
+      if (!elD.value && !elP.value) {
+        elD.value = "08:00";
+        elP.value = "17:00";
+      }
+    }
+    hitung();
+  }
+
+  function kosongkanSemua() {
+    for (let t = 1; t <= JUMLAH_TANGGAL; t++) {
+      inputTanggal(t, "datang").value = "";
+      inputTanggal(t, "pulang").value = "";
+    }
+    hitung();
+  }
+
+  buatDaftar();
+  muat();
+
+  $("daftar").addEventListener("input", hitung);
+  $("daftar").addEventListener("change", hitung);
+  $("tarif").addEventListener("input", hitung);
+  $("tarif").addEventListener("change", hitung);
+  $("isiKosong").addEventListener("click", isiTanggalKosong);
+  $("kosongkan").addEventListener("click", kosongkanSemua);
 
   hitung();
 </script>
